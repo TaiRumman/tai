@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Final Calculator</title>
+
+<style>
+body {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.calculator {
+    width: 320px;
+    padding: 15px;
+    border-radius: 25px;
+    background: #000;
+    position: relative;
+}
+
+/* DISPLAY */
+.display {
+    background: white;
+    color: black;
+    font-size: 50px;
+    text-align: right;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 15px;
+    height: 80px;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    position: relative;
+    overflow: hidden;
+}
+
+/* ✅ ADD THIS (NEW) */
+#text {
+    display: block;
+    width: 100%;
+    text-align: right;
+    word-break: break-all;
+}
+
+/* HISTORY BUTTON */
+.history-btn {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #000;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* HISTORY PANEL */
+.history-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0,0,0,0.95);
+    backdrop-filter: blur(12px);
+
+    border-radius: 25px;
+    padding: 10px;
+
+    display: none;
+    flex-direction: column;
+
+    overflow-y: auto;
+    z-index: 5;
+}
+
+/* HEADER */
+.history-header {
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,0.95);
+    padding: 8px;
+}
+
+/* BACK BUTTON */
+.close-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+
+    border: none;
+    cursor: pointer;
+
+    font-size: 20px;
+    color: white;
+
+    background: linear-gradient(145deg, #444, #111);
+}
+
+/* CLEAR BUTTON */
+.clear-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+
+    padding: 6px 10px;
+    border-radius: 10px;
+
+    border: none;
+    cursor: pointer;
+
+    background: red;
+    color: white;
+    font-size: 12px;
+}
+
+/* HISTORY TEXT */
+.history-exp {
+    color: white;
+}
+
+.history-result {
+    color: white;
+    font-weight: bold;
+}
+
+/* BUTTON GRID */
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: white;
+    padding: 12px;
+    border-radius: 18px;
+}
+
+/* BUTTON STYLE */
+button {
+    height: 70px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3);
+
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.1));
+
+    backdrop-filter: blur(20px);
+
+    box-shadow:
+        inset 0 2px 8px rgba(255,255,255,0.7),
+        inset 0 -4px 8px rgba(0,0,0,0.35),
+        0 6px 12px rgba(0,0,0,0.5);
+
+    transition: 0.25s;
+}
+
+/* SHINE EFFECT */
+button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 120%;
+    height: 100%;
+
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.6),
+        transparent
+    );
+
+    transition: 0.6s;
+}
+
+button:hover::before {
+    left: 120%;
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+
+/* COLORS */
+.orange {
+    background: linear-gradient(145deg, #ff9500, #cc6600);
+    color: white;
+}
+
+.gray {
+    background: linear-gradient(145deg, #ddd, #aaa);
+}
+
+.backspace {
+    background: linear-gradient(145deg, #ff4d4d, #cc0000);
+    color: white;
+}
+
+.zero {
+    grid-column: span 2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="display">
+        <button class="history-btn" onclick="toggleHistory()">⏱</button>
+        <span id="text">0</span>
+    </div>
+
+    <div id="historyPanel" class="history-panel">
+        <div class="history-header">
+            <button class="close-btn" onclick="toggleHistory()">⟵</button>
+            <button class="clear-btn" onclick="clearAllHistory()">Clear</button>
+        </div>
+        <div id="historyContent"></div>
+    </div>
+
+    <div class="buttons">
+        <button class="gray" onclick="clearDisplay()">AC</button>
+        <button class="gray" onclick="append('%')">%</button>
+        <button class="gray" onclick="append('/')">÷</button>
+        <button class="orange" onclick="append('*')">×</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="orange" onclick="append('-')">−</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="orange" onclick="append('+')">+</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="orange" onclick="calculate()">=</button>
+
+        <button class="zero" onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="backspace" onclick="backspace()">⌫</button>
+    </div>
+
+</div>
+
+<script>
+
+let display = document.getElementById("text");
+let historyPanel = document.getElementById("historyPanel");
+let historyContent = document.getElementById("historyContent");
+
+let history = [];
+
+/* LOAD */
+window.onload = function () {
+    let saved = localStorage.getItem("calcHistory");
+    if (saved) {
+        history = JSON.parse(saved);
+        renderHistory();
+    }
+};
+
+/* HISTORY TOGGLE */
+function toggleHistory() {
+    historyPanel.style.display =
+        historyPanel.style.display === "flex" ? "none" : "flex";
+}
+
+/* CLEAR HISTORY */
+function clearAllHistory() {
+    history = [];
+    localStorage.removeItem("calcHistory");
+    renderHistory();
+}
+
+/* SAVE */
+function addHistory(exp, result) {
+    history.unshift({ exp, result });
+    localStorage.setItem("calcHistory", JSON.stringify(history));
+    renderHistory();
+}
+
+/* RENDER */
+function renderHistory() {
+    historyContent.innerHTML = "";
+
+    history.forEach(item => {
+        historyContent.innerHTML += `
+        <div style="margin-bottom:10px;">
+            <div class="history-exp">${item.exp}</div>
+            <div class="history-result">${item.result}</div>
+        </div>`;
+    });
+}
+
+/* INPUT */
+function append(value) {
+    if (display.innerText === "0") {
+        display.innerText = value;
+    } else {
+        display.innerText += value;
+    }
+    adjustFontSize(); // ✅ ADDED
+}
+
+/* CLEAR */
+function clearDisplay() {
+    display.innerText = "0";
+    adjustFontSize(); // ✅ ADDED
+}
+
+/* BACKSPACE */
+function backspace() {
+    let text = display.innerText;
+    display.innerText = text.length > 1 ? text.slice(0, -1) : "0";
+    adjustFontSize(); // ✅ ADDED
+}
+
+/* CALCULATE */
+function calculate() {
+    try {
+        let exp = display.innerText;
+
+        exp = exp.replace(/(\d+(\.\d+)?)%/g, (m, num) => {
+            return "(" + num + "/100)";
+        });
+
+        let result = eval(exp);
+
+        addHistory(display.innerText, result);
+        display.innerText = result;
+
+        adjustFontSize(); // ✅ ADDED
+
+    } catch {
+        display.innerText = "Error";
+    }
+}
+
+/* ✅ AUTO FONT SIZE (NEW EFFECT) */
+function adjustFontSize() {
+    let length = display.innerText.length;
+
+    if (length <= 6) display.style.fontSize = "50px";
+    else if (length <= 9) display.style.fontSize = "40px";
+    else if (length <= 12) display.style.fontSize = "30px";
+    else display.style.fontSize = "22px";
+}
+
+</script>
+
+</body>
+</html>
